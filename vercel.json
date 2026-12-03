@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/(About|Project|Resume)/?", "destination": "/index.html" }
+  ]
+}

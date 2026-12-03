@@ -1,62 +1,39 @@
-import { Route, Routes } from "react-router-dom";
-import { useEffect, useState } from "react";
-import Nav from './Components/Navbar';
-import Footer from "./Components/Footer";
-import Home from "./Components/Home";
-import About from "./Components/About";
-import Resume from "./Components/Resume";
-import Project from "./Components/Projects";
-import MoveToTop from "./Components/MoveToTop";
-import Lottie from  "lottie-react";
-import nightsky from "./LottieFiles/night-sky.json";
-import HashLoader from "react-spinners/HashLoader";
+import { useLayoutEffect } from "react";
+import Navbar from "./Components/Navbar";
+import Hero from "./Components/Hero";
+import Projects from "./Components/Projects";
+import {
+  About,
+  Experience,
+  Skills,
+  Contact,
+  Footer,
+} from "./Components/Profile";
 
-
-function App() {
-  const[Loading,SetLoading]=useState(true);
-
-  useEffect(()=>{
-    SetLoading(true)
-
-    setTimeout(()=>{
-    SetLoading(false)}
-    ,1900)
-  },[])  
-  
+const legacy = { about: "about", project: "projects", resume: "resume" };
+export default function App() {
+  useLayoutEffect(() => {
+    const path = window.location.pathname.replace(/^\/|\/$/g, "").toLowerCase();
+    const target = window.location.hash.slice(1) || legacy[path];
+    if (legacy[path]) window.history.replaceState(null, "", "/#" + target);
+    if (target)
+      document.getElementById(target)?.scrollIntoView({ behavior: "instant" });
+  }, []);
   return (
-    <>
-      {Loading ? (
-      <div className="loader"> 
-        <HashLoader
-          color={'#9067C6'}
-          loading={true}
-          size={100}
-          aria-label="Loading Spinner"
-          data-testid="loader"
-        />
-      </div>
-      ):(
-      <div>
-      
-      <Lottie className="bg" animationData={nightsky} loop={true} />  
-      <Lottie className="bgtwo" animationData={nightsky} loop={true} />   
-      <Lottie className="bgtemp" animationData={nightsky} loop={true} /> 
-
-      <Nav/>
-      <MoveToTop/>
-
-      <Routes>
-        <Route path="/" element={<Home/>} />
-        <Route path="/About" element={<About/>}/>
-        <Route path="/Project" element={<Project/>}/>
-        <Route path="/Resume" element={<Resume/>}/>
-      </Routes>
-      
-      <Footer/>
-      </div>
-      )}  
-    </>
+    <div id="top">
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <Navbar />
+      <main id="main" tabIndex="-1">
+        <Hero />
+        <Projects />
+        <About />
+        <Experience />
+        <Skills />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
   );
 }
-
-export default App;

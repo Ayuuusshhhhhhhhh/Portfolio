@@ -1,64 +1,99 @@
-import React from 'react';
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
-import {AiOutlineHome} from "react-icons/ai";
-import {BsPerson, BsCodeSlash} from "react-icons/bs";
-import {CgFileDocument} from "react-icons/cg";
+import { useState, useEffect, useRef } from "react";
+import { FiMenu, FiX } from "react-icons/fi";
+import { ResumeLink, Wordmark } from "./Shared";
+import { sections } from "../data/portfolio";
 
-
-const Nav = () => {
-    const [navbarblur, setnavbarblur]=useState(false);
-
-    function scrollHandler() {
-        if (window.scrollY >= 20) {
-            setnavbarblur(true);
-        } 
-        else {
-            setnavbarblur(false);
-        }
+export default function Navbar() {
+  const [open, setOpen] = useState(false),
+    [active, setActive] = useState("");
+  const trigger = useRef(null),
+    header = useRef(null);
+  useEffect(() => {
+    const targets = sections
+      .map((label) => document.getElementById(label.toLowerCase()))
+      .sort((a, b) => a.offsetTop - b.offsetTop);
+    function sync() {
+      const current = targets
+        .filter(
+          (el) => el.getBoundingClientRect().top <= window.innerHeight * 0.35,
+        )
+        .pop();
+      setActive(
+        window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 2
+          ? "contact"
+          : current?.id || "",
+      );
     }
-
-    var showMenu= ()=>{
-        var bar=document.getElementsByClassName("bar");
-        var ham=document.getElementsByClassName("NavbarLinks");
-        bar[0].classList.toggle("barOne");
-        bar[1].classList.toggle("barTwo");
-        bar[2].classList.toggle("barThree");
-
-        ham[0].classList.toggle("showNavbar");
+    function resize() {
+      if (window.innerWidth > 820) setOpen(false);
+      sync();
     }
-
-    var hideMenu = ()=>{
-        var bar=document.getElementsByClassName("bar");
-        var ham=document.getElementsByClassName("NavbarLinks");
-        bar[0].classList.remove("barOne");
-        bar[1].classList.remove("barTwo");
-        bar[2].classList.remove("barThree");
-        ham[0].classList.remove("showNavbar");
+    sync();
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", resize);
+    return () => {
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", resize);
+    };
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    function dismiss(e) {
+      if (e.key === "Escape") {
+        setOpen(false);
+        trigger.current.focus();
+      }
     }
-    
-    window.addEventListener("scroll", scrollHandler);
-
+    function outside(e) {
+      if (!header.current.contains(e.target)) setOpen(false);
+    }
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [open]);
   return (
-    <nav className={navbarblur? 'Navbar blur':'Navbar'}> 
- 
-        <h1 title='Reload' onClick={()=>window.location.reload(true)} className='Logo'>AB</h1>
-
-        <div className='Hamburger' onClick={showMenu}>
-            <span className='bar'></span>
-            <span className='bar'></span>
-            <span className='bar'></span>
+    <header ref={header}>
+      <div className="shell bar">
+        <div onClick={() => setOpen(false)}>
+          <Wordmark />
         </div>
-
-        <ul className='NavbarLinks'>
-            <li onClick={hideMenu}><Link to="/"><AiOutlineHome/> Home</Link></li>
-            <li onClick={hideMenu}><Link to="/About"><BsPerson/> About</Link></li>
-            <li onClick={hideMenu}><Link to="/Project"><BsCodeSlash/> Project</Link></li>
-            <li onClick={hideMenu}><Link to="/Resume"><CgFileDocument/> Resume</Link></li>
-        </ul>
-        
-    </nav>
-  )
+        <button
+          ref={trigger}
+          className="menu-toggle"
+          aria-label={open ? "Close navigation" : "Open navigation"}
+          aria-controls="navigation"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <FiX /> : <FiMenu />}
+        </button>
+        <nav aria-label="Main" id="navigation" className={open ? "open" : ""}>
+          {sections.map((label) => (
+            <a
+              key={label}
+              href={"#" + label.toLowerCase()}
+              aria-current={
+                active === label.toLowerCase() ? "location" : undefined
+              }
+              onClick={() => {
+                setOpen(false);
+                document
+                  .getElementById(label.toLowerCase())
+                  .focus({ preventScroll: true });
+              }}
+            >
+              {label}
+            </a>
+          ))}
+          <ResumeLink compact />
+        </nav>
+      </div>
+    </header>
+  );
 }
-
-export default Nav
