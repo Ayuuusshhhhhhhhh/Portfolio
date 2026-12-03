@@ -1,5 +1,28 @@
 {
   "rewrites": [
-    { "source": "/(About|Project|Resume)/?", "destination": "/index.html" }
+    {
+      "source": "/About",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/About/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/Project",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/Project/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/Resume",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/Resume/",
+      "destination": "/index.html"
+    }
   ]
 }
